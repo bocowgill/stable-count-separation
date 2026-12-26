@@ -3,9 +3,11 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import Mathlib.Probability.Moments.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic
+module
+
+public import Mathlib.Probability.Moments.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic
 
 /-!
 # Concentration for independent bounded observations
@@ -13,6 +15,8 @@ import Mathlib.Tactic
 A bound in terms of the sum of the means gives the required deviation estimate even for
 a sum of many rare indicators.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -65,7 +69,7 @@ private theorem mgf_sum_bounded (hX : iIndepFun X μ) (hm : ∀ i, Measurable (X
   rw [hX.mgf_sum hm]
   calc
     _ ≤ ∏ i, Real.exp ((t + t ^ 2) * ∫ x, X i x ∂μ) := by
-      exact Finset.prod_le_prod (fun _ _ ↦ mgf_nonneg) (fun i _ ↦ mgf_bounded (hm i) (hb i) ht)
+      exact Finset.prod_le_prod₀ (fun _ _ ↦ mgf_nonneg) (fun i _ ↦ mgf_bounded (hm i) (hb i) ht)
     _ = _ := by rw [← Real.exp_sum, Finset.mul_sum]
 
 /-- An upper-tail bound with the sum of the means replaced by any upper bound (M).

@@ -2,12 +2,14 @@
 Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FormalConjecturesForMathlib.Combinatorics.SwitchingCostMatching
-import Mathlib.Algebra.Order.Archimedean.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fin.Embedding
-import Mathlib.Data.Finset.Sort
-import Mathlib.Tactic
+module
+
+public import FormalConjecturesForMathlib.Combinatorics.SwitchingCostMatching
+public import Mathlib.Algebra.Order.Archimedean.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fin.Embedding
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Tactic
 
 /-!
 # Deterministic steps of the one-extra-worker disproof
@@ -16,6 +18,8 @@ Stability becomes a condition on smaller-is-better exponential marks. A forced r
 then supplies a new assigned partner whose worker mark exceeds the current cutoff.
 The discretization, growth, and terminal sum lemmas concern these recorded partners.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.TargetFour
 
@@ -38,8 +42,8 @@ theorem marksStable_exp_neg_iff {n w : ℕ} (p : Profile n w) (ε : ℝ)
     MarksStable
         (fun i j ↦ Real.exp (-p (false, i, j)))
         (fun i j ↦ Real.exp (-p (true, i, j))) (Real.exp (-ε)) m ↔
-      IsStable p ε m := by
-  simp only [MarksStable, IsStable, IsBlockingPair, exp_neg_lt_discount_iff]
+      SwitchingCostMatching.IsStable p ε m := by
+  simp only [MarksStable, SwitchingCostMatching.IsStable, IsBlockingPair, exp_neg_lt_discount_iff]
   constructor
   · intro h i j hblock
     exact h i j hblock.1 hblock.2.1 hblock.2.2
@@ -219,7 +223,7 @@ theorem witnessMass_le_tail {n w : ℕ} {m : Matching n w} {J : Finset (Fin w)}
     (Finset.subset_univ I) ?_)
   · intro i hi
     have hiJ : m i ∈ J := (Finset.mem_filter.mp hi).2
-    rw [if_pos ((hb _ hiJ).trans (hv i hiJ))]
+    rw [ite_eq_left ((hb _ hiJ).trans (hv i hiJ))]
     exact hv i hiJ
   · intro i _ _
     split_ifs

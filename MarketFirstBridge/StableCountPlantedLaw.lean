@@ -3,11 +3,15 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountDetector
-import MarketFirstBridge.StableCountTilt
-import MarketFirstBridge.TargetFourAssignmentLaw
+module
+
+public import MarketFirstBridge.StableCountDetector
+public import MarketFirstBridge.StableCountTilt
+public import MarketFirstBridge.TargetFourAssignmentLaw
 
 /-! # Disintegrating a balanced market along the diagonal matching -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -26,8 +30,8 @@ def permittedCell {n : ℕ} (a : ℝ) (u : Fin n → MarksCell) (e : OffDiagonal
 
 theorem measurableSet_permittedCell {n : ℕ} (a : ℝ) (u : Fin n → MarksCell)
     (e : OffDiagonal n) : MeasurableSet (permittedCell a u e) :=
-  ((measurableSet_lt (measurable_subtype_coe.comp measurable_fst) measurable_const).inter
-    (measurableSet_lt (measurable_subtype_coe.comp measurable_snd) measurable_const)).compl
+  ((measurableSet_lt (measurable_subtypeVal.comp measurable_fst) measurable_const).inter
+    (measurableSet_lt (measurable_subtypeVal.comp measurable_snd) measurable_const)).compl
 
 theorem measureReal_permittedCell {n : ℕ} {a : ℝ} (ha : a ∈ Icc 0 1)
     (u : Fin n → MarksCell) (e : OffDiagonal n) :
@@ -35,10 +39,10 @@ theorem measureReal_permittedCell {n : ℕ} {a : ℝ} (ha : a ∈ Icc 0 1)
       1 - (a * (u e.val.1).1.val) * (a * (u e.val.2).2.val) := by
   let x : unitInterval :=
     ⟨a * (u e.val.1).1, mul_nonneg ha.1 (u e.val.1).1.property.1,
-      mul_le_one₀ ha.2 (u e.val.1).1.property.1 (u e.val.1).1.property.2⟩
+      (mul_le_of_le_one_left (u e.val.1).1.property.1 ha.2).trans (u e.val.1).1.property.2⟩
   let y : unitInterval :=
     ⟨a * (u e.val.2).2, mul_nonneg ha.1 (u e.val.2).2.property.1,
-      mul_le_one₀ ha.2 (u e.val.2).2.property.1 (u e.val.2).2.property.2⟩
+      (mul_le_of_le_one_left (u e.val.2).2.property.1 ha.2).trans (u e.val.2).2.property.2⟩
   change marksCellMeasure.real (Iio x ×ˢ Iio y)ᶜ = 1 - _
   rw [measureReal_compl (measurableSet_Iio.prod measurableSet_Iio), probReal_univ,
     marksCellMeasure, measureReal_prod_prod]
@@ -54,12 +58,12 @@ def assembleProfile {n : ℕ} (u : Fin n → MarksCell) (v : OffDiagonal n → M
 theorem measurable_assembleProfile (n : ℕ) :
     Measurable (fun z : (Fin n → MarksCell) × (OffDiagonal n → MarksCell) ↦
       assembleProfile z.1 z.2) := by
-  refine measurable_pi_lambda _ fun i ↦ measurable_pi_lambda _ fun j ↦ ?_
+  refine Measurable.of_eval fun i ↦ Measurable.of_eval fun j ↦ ?_
   by_cases h : j = i
-  · simpa only [assembleProfile, dif_pos h, Function.comp_def] using
+  · simpa only [assembleProfile, dite_eq_left h, Function.comp_def] using
       (measurable_pi_apply i).comp (measurable_fst :
         Measurable (Prod.fst : (Fin n → MarksCell) × (OffDiagonal n → MarksCell) → _))
-  · simpa only [assembleProfile, dif_neg h, Function.comp_def] using
+  · simpa only [assembleProfile, dite_eq_right h, Function.comp_def] using
       (measurable_pi_apply (⟨(i, j), h⟩ : OffDiagonal n)).comp (measurable_snd :
         Measurable (Prod.snd : (Fin n → MarksCell) × (OffDiagonal n → MarksCell) → _))
 
@@ -127,10 +131,10 @@ theorem restrictedOffCells_univ {n : ℕ} {a : ℝ} (ha : a ∈ Icc 0 1) (u : Fi
   let f (i j : Fin n) := 1 - (a * (u i).1.val) * (a * (u j).2.val)
   have hf (i j : Fin n) : 0 ≤ f i j := by
     apply sub_nonneg.mpr
-    apply mul_le_one₀
-    · exact mul_le_one₀ ha.2 (u i).1.property.1 (u i).1.property.2
+    refine (mul_le_of_le_one_left ?_ ?_).trans ?_
     · exact mul_nonneg ha.1 (u j).2.property.1
-    · exact mul_le_one₀ ha.2 (u j).2.property.1 (u j).2.property.2
+    · exact (mul_le_of_le_one_left (u i).1.property.1 ha.2).trans (u i).1.property.2
+    · exact (mul_le_of_le_one_left (u j).2.property.1 ha.2).trans (u j).2.property.2
   have he (e : OffDiagonal n) : marksCellMeasure (permittedCell a u e) =
       ENNReal.ofReal (f e.val.1 e.val.2) := by
     unfold f
@@ -142,8 +146,8 @@ theorem restrictedOffCells_univ {n : ℕ} {a : ℝ} (ha : a ∈ Icc 0 1) (u : Fi
   congr 1
   let g (e : Fin n × Fin n) := if e.2 ≠ e.1 then f e.1 e.2 else 1
   have hg := Fintype.prod_subtype_mul_prod_subtype (fun e : Fin n × Fin n ↦ e.2 ≠ e.1) g
-  have htrue (e : OffDiagonal n) : g e.val = f e.val.1 e.val.2 := if_pos e.property
-  have hfalse (e : {e : Fin n × Fin n // ¬ e.2 ≠ e.1}) : g e.val = 1 := if_neg e.property
+  have htrue (e : OffDiagonal n) : g e.val = f e.val.1 e.val.2 := ite_eq_left e.property
+  have hfalse (e : {e : Fin n × Fin n // ¬ e.2 ≠ e.1}) : g e.val = 1 := ite_eq_right e.property
   simp only [hfalse, Finset.prod_const_one, mul_one] at hg
   change (∏ e : OffDiagonal n, g e.val) = _ at hg
   simp only [htrue] at hg

@@ -3,10 +3,14 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountEmpirical
-import MarketFirstBridge.StableCountTransport
+module
+
+public import MarketFirstBridge.StableCountEmpirical
+public import MarketFirstBridge.StableCountTransport
 
 /-! # Deterministic transfer from reference observations to good assigned shapes -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 

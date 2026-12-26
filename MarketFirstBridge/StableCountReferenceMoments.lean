@@ -3,9 +3,11 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountReference
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Probability.Moments.Variance
+module
+
+public import MarketFirstBridge.StableCountReference
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Probability.Moments.Variance
 
 /-!
 # Exponential moments and a reference event of positive mass
@@ -13,6 +15,8 @@ import Mathlib.Probability.Moments.Variance
 The single-coordinate facts follow the exponential reference calculation in the
 conditional logarithmic rank development. The bounds here use the rate-one vector law.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -65,7 +69,7 @@ theorem expMeasure_one_real_Ioi {x : ℝ} (hx : 0 ≤ x) :
     (expMeasure 1).real (Ioi x) = Real.exp (-x) := by
   let : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure zero_lt_one
   rw [← compl_Iic, measureReal_compl measurableSet_Iic, ← cdf_eq_real,
-    cdf_expMeasure_eq zero_lt_one, probReal_univ, if_pos hx, one_mul, sub_sub_cancel]
+    cdf_expMeasure_eq zero_lt_one, probReal_univ, ite_eq_left hx, one_mul, sub_sub_cancel]
 
 theorem ae_pos_expMeasure_one : ∀ᵐ x ∂expMeasure 1, 0 < x := by
   have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure zero_lt_one

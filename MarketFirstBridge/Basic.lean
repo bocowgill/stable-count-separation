@@ -3,7 +3,9 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.Model
+module
+
+public import MarketFirstBridge.Model
 
 /-!
 # Elementary properties of the within-market fraction
@@ -12,6 +14,8 @@ The stable set and ranks use the balanced switching-cost model of Pittel and Rud
 https://doi.org/10.1007/s00182-026-01016-x. These finite identities do not assume the
 market-first limit proposed in this package.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge
 
@@ -22,14 +26,14 @@ variable {n : ℕ} (p : Profile n n) (ε t : ℝ)
 
 @[simp]
 theorem mem_stableMatchings (M : PerfectMatching n) :
-    M ∈ stableMatchings p ε ↔ IsStable p ε M.toEmbedding := by
+    M ∈ stableMatchings p ε ↔ SwitchingCostMatching.IsStable p ε M.toEmbedding := by
   classical
   simp [stableMatchings]
 
 @[simp]
 theorem mem_goodStableMatchings (M : PerfectMatching n) :
     M ∈ goodStableMatchings p ε t ↔
-      IsStable p ε M.toEmbedding ∧ (firmRankSum p M : ℝ) ≤ (n : ℝ) ^ (1 + t) := by
+      SwitchingCostMatching.IsStable p ε M.toEmbedding ∧ (firmRankSum p M : ℝ) ≤ (n : ℝ) ^ (1 + t) := by
   classical
   simp [goodStableMatchings]
 

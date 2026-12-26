@@ -3,8 +3,10 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.Comparison
-import MarketFirstBridge.Existence
+module
+
+public import MarketFirstBridge.Comparison
+public import MarketFirstBridge.Existence
 
 /-!
 # Relabeling workers and the fixed-matching sampling law
@@ -13,6 +15,8 @@ Relabeling workers preserves the independent exponential market law. It takes an
 perfect matching to the diagonal, preserving stability and total firm rank. Summing over
 all perfect matchings gives the ratio-of-expectations formula for diagonal conditioning.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge
 
@@ -42,8 +46,8 @@ theorem isBlockingPair_relabelWorkers {n : ℕ} (M : PerfectMatching n) (p : Pro
 
 /-- Diagonal stability after relabeling is stability of the original fixed matching. -/
 theorem isStable_relabelWorkers {n : ℕ} (M : PerfectMatching n) (p : Profile n n) (ε : ℝ) :
-    IsStable (relabelWorkers M p) ε (Equiv.refl (Fin n)).toEmbedding ↔
-      IsStable p ε M.toEmbedding := by
+    SwitchingCostMatching.IsStable (relabelWorkers M p) ε (Equiv.refl (Fin n)).toEmbedding ↔
+      SwitchingCostMatching.IsStable p ε M.toEmbedding := by
   constructor
   · intro h i j
     obtain ⟨k, rfl⟩ := M.surjective j
@@ -81,11 +85,11 @@ theorem measurePreserving_workerProfileEquiv {n : ℕ} (M : PerfectMatching n) :
 
 /-- Stability of a fixed perfect matching as an event in the ordinary market. -/
 def fixedStableEvent {n : ℕ} (M : PerfectMatching n) (ε : ℝ) : Set (Profile n n) :=
-  {p | IsStable p ε M.toEmbedding}
+  {p | SwitchingCostMatching.IsStable p ε M.toEmbedding}
 
 /-- Joint stability and the firm-rank cutoff for a fixed perfect matching. -/
 def fixedGoodEvent {n : ℕ} (M : PerfectMatching n) (ε t : ℝ) : Set (Profile n n) :=
-  {p | IsStable p ε M.toEmbedding ∧ (firmRankSum p M : ℝ) ≤ (n : ℝ) ^ (1 + t)}
+  {p | SwitchingCostMatching.IsStable p ε M.toEmbedding ∧ (firmRankSum p M : ℝ) ≤ (n : ℝ) ^ (1 + t)}
 
 /-- Stability has the same probability for every fixed matching. -/
 theorem fixedStableEvent_probability_eq {n : ℕ} (M : PerfectMatching n) (ε : ℝ) :
@@ -99,8 +103,8 @@ theorem fixedStableEvent_probability_eq {n : ℕ} (M : PerfectMatching n) (ε : 
       (fixedStableEvent M ε).indicator (fun _ ↦ (1 : ℝ)) := by
     funext p
     rw [workerProfileEquiv_apply]
-    change (if IsStable (relabelWorkers M p) ε (Equiv.refl (Fin n)).toEmbedding then
-      (1 : ℝ) else 0) = if IsStable p ε M.toEmbedding then 1 else 0
+    change (if SwitchingCostMatching.IsStable (relabelWorkers M p) ε (Equiv.refl (Fin n)).toEmbedding then
+      (1 : ℝ) else 0) = if SwitchingCostMatching.IsStable p ε M.toEmbedding then 1 else 0
     rw [isStable_relabelWorkers]
   have hm (N : PerfectMatching n) : MeasurableSet (fixedStableEvent N ε) :=
     measurableSet_isStable n ε N

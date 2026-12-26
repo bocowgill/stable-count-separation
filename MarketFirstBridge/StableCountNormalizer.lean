@@ -3,10 +3,14 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountReferenceMoments
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import MarketFirstBridge.StableCountReferenceMoments
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! # A lower bound on the stability density normalizer -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -95,7 +99,7 @@ theorem eventually_rescaledReference_normalizerRegion :
     exact h
   have hpre : ∀ᵐ v ∂referenceVector n, v ∈ Sᶜ → v ∈ A ∪ (B ∪ D) := by
     filter_upwards [referenceVector_nonneg_ae n] with v hv hbad
-    by_contra! h
+    by_contra h
     have hnA : ∀ i, v i ≤ r / 2 := by
       intro i
       exact le_of_not_gt fun hi ↦ h (Or.inl ⟨i, hi⟩)

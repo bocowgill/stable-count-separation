@@ -1,1 +1,3 @@
-import MarketFirstBridge.QuantitativeStableCountSeparation
+module
+
+public import MarketFirstBridge.QuantitativeStableCountSeparation

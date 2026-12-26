@@ -3,8 +3,10 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.DeficitBound
-import Mathlib.Tactic
+module
+
+public import MarketFirstBridge.DeficitBound
+public import Mathlib.Tactic
 
 /-!
 # Bounds for the stability kernel under exponential densities
@@ -13,6 +15,8 @@ An interval of width (1/n) for the sum of the assigned firm marks admits a produ
 exponential comparison. The rates have product (n). This works for every interval in
 the cube, including the interval at zero.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -26,7 +30,7 @@ theorem stabilityKernel_nonneg {n : ℕ} {x y : Fin n → ℝ}
   apply Finset.prod_nonneg
   intro i _
   exact Finset.prod_nonneg fun j _ ↦ sub_nonneg.mpr
-    (mul_le_one₀ (hx i).2 (hy j).1 (hy j).2)
+    ((mul_le_of_le_one_left (hy j).1 (hx i).2).trans (hy j).2)
 
 private theorem exp_neg_sub_two_sq_le_one_sub {z : ℝ} (h : z ≤ 1 / 2) :
     Real.exp (-z - 2 * z ^ 2) ≤ 1 - z := by
@@ -51,17 +55,17 @@ theorem exp_lower_bound_le_stabilityKernel {n : ℕ} {x y : Fin n → ℝ}
       congr 1
       ring
     _ ≤ ∏ i, ∏ j ∈ Finset.univ.erase i, Real.exp (-(x i * y j) - 2 * (x i * y j) ^ 2) := by
-      apply Finset.prod_le_prod (fun _ _ ↦ by positivity)
+      apply Finset.prod_le_prod₀ (fun _ _ ↦ by positivity)
       intro i _
-      refine Finset.prod_le_prod_of_subset_of_le_one (Finset.erase_subset _ _) (fun _ _ ↦
+      refine Finset.prod_le_prod_of_subset_of_le_one₀ (Finset.erase_subset _ _) (fun _ _ ↦
         Real.exp_nonneg _) ?_
       intro j _ _
       apply Real.exp_le_one_iff.mpr
       nlinarith [mul_nonneg (hx i) (hy j), sq_nonneg (x i * y j)]
     _ ≤ _ := by
-      apply Finset.prod_le_prod (fun _ _ ↦ by positivity)
+      apply Finset.prod_le_prod₀ (fun _ _ ↦ by positivity)
       intro i _
-      exact Finset.prod_le_prod (fun _ _ ↦ Real.exp_nonneg _) fun j _ ↦
+      exact Finset.prod_le_prod₀ (fun _ _ ↦ Real.exp_nonneg _) fun j _ ↦
         exp_neg_sub_two_sq_le_one_sub (hxy i j)
 
 /-- In a thin interval for the firm sum, the stability kernel is bounded by a constant

@@ -3,9 +3,11 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountChernoff
-import MarketFirstBridge.StableCountSeparation
-import MarketFirstBridge.TargetFourUniformLaw
+module
+
+public import MarketFirstBridge.StableCountChernoff
+public import MarketFirstBridge.StableCountSeparation
+public import MarketFirstBridge.TargetFourUniformLaw
 
 /-!
 # A measurable rectangle detector in a balanced market
@@ -14,6 +16,8 @@ A grid rectangle is flagged when the number of cells it contains is below its or
 expectation by a prescribed amount. The same detector can be evaluated before or after
 relabeling the workers.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -25,8 +29,8 @@ def markTest (s t : ℝ) : Set MarksCell :=
   {z | (z.1 : ℝ) ≤ s ∧ (z.2 : ℝ) ≤ t}
 
 theorem measurableSet_markTest (s t : ℝ) : MeasurableSet (markTest s t) :=
-  (measurableSet_le (measurable_subtype_coe.comp measurable_fst) measurable_const).inter
-    (measurableSet_le (measurable_subtype_coe.comp measurable_snd) measurable_const)
+  (measurableSet_le (measurable_subtypeVal.comp measurable_fst) measurable_const).inter
+    (measurableSet_le (measurable_subtypeVal.comp measurable_snd) measurable_const)
 
 theorem measureReal_markTest {s t : ℝ} (hs : s ∈ Icc 0 1) (ht : t ∈ Icc 0 1) :
     marksCellMeasure.real (markTest s t) = s * t := by

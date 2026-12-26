@@ -3,12 +3,16 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountMeanDeficit
-import MarketFirstBridge.StableCountReferenceShape
-import MarketFirstBridge.StableCountConditionedShape
-import MarketFirstBridge.StableCountRates
+module
+
+public import MarketFirstBridge.StableCountMeanDeficit
+public import MarketFirstBridge.StableCountReferenceShape
+public import MarketFirstBridge.StableCountConditionedShape
+public import MarketFirstBridge.StableCountRates
 
 /-! # Combining good assigned marks and conditional concentration -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -26,7 +30,7 @@ private theorem permittedCell_mass_ne_zero {n : ℕ} {a : ℝ} (ha : a ∈ Ioo 0
   have hx : a * (u e.val.1).1.val ≤ a :=
     mul_le_of_le_one_right ha.1.le (u e.val.1).1.property.2
   have hy : a * (u e.val.2).2.val ≤ 1 :=
-    mul_le_one₀ ha.2.le (u e.val.2).2.property.1 (u e.val.2).2.property.2
+    (mul_le_of_le_one_left (u e.val.2).2.property.1 ha.2.le).trans (u e.val.2).2.property.2
   have hp : (a * (u e.val.1).1.val) * (a * (u e.val.2).2.val) < 1 :=
     (mul_le_of_le_one_right (mul_nonneg ha.1.le (u e.val.1).1.property.1) hy).trans_lt
       (hx.trans_lt ha.2)
@@ -80,7 +84,7 @@ theorem conditionedOffCells_detector_failure {n : ℕ} (hn : 0 < n) {a h L d v :
     ∑ e, (markTest s t).indicator (1 : MarksCell → ℝ) (w e)}
   have hsub : {w | assembleProfile u w ∈ (detectorMarks n d)ᶜ} ⊆ E := by
     intro w hw
-    by_contra! h
+    by_contra h
     apply hw
     apply mem_detectorMarks_of_rectangle hn hs ht ha'
     rw [rectangleCount_assemble]

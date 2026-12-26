@@ -3,7 +3,9 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Row events in the one-extra-worker disproof
@@ -11,6 +13,8 @@ import Mathlib
 The finite history argument uses independent uniform tail marks. Within each row, the marks
 for a previously recorded worker and the marks for a new partner lie in different columns.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.TargetFour
 
@@ -77,18 +81,18 @@ theorem measureReal_inter_restrict {ι Ω : Type*} [Fintype ι] [MeasurableSpace
   simp only [measureReal_def, (indepFun_pi_restrict μ s t h).measure_inter_preimage_eq_mul a b ha hb,
     ENNReal.toReal_mul]
 
-private def below (r : ℝ) : Set unitInterval := {x | (x : ℝ) < r}
-private def atMost (r : ℝ) : Set unitInterval := {x | (x : ℝ) ≤ r}
-private def bin (z : ℝ) : Set unitInterval := {x | z ≤ (x : ℝ) ∧ (x : ℝ) ≤ 2 * z}
+def below (r : ℝ) : Set unitInterval := {x | (x : ℝ) < r}
+def atMost (r : ℝ) : Set unitInterval := {x | (x : ℝ) ≤ r}
+def bin (z : ℝ) : Set unitInterval := {x | z ≤ (x : ℝ) ∧ (x : ℝ) ≤ 2 * z}
 
 private theorem measurableSet_below (r : ℝ) : MeasurableSet (below r) :=
-  measurableSet_lt measurable_subtype_coe measurable_const
+  measurableSet_lt measurable_subtypeVal measurable_const
 
 private theorem measurableSet_atMost (r : ℝ) : MeasurableSet (atMost r) :=
-  measurableSet_le measurable_subtype_coe measurable_const
+  measurableSet_le measurable_subtypeVal measurable_const
 
 private theorem measurableSet_bin (z : ℝ) : MeasurableSet (bin z) :=
-  (measurableSet_le measurable_const measurable_subtype_coe).inter (measurableSet_atMost (2 * z))
+  (measurableSet_le measurable_const measurable_subtypeVal).inter (measurableSet_atMost (2 * z))
 
 private theorem volumeReal_below {r : ℝ} (h0 : 0 ≤ r) (h1 : r ≤ 1) :
     (volume : Measure unitInterval).real (below r) = r := by
@@ -115,7 +119,7 @@ private theorem volumeReal_bin_le {z : ℝ} (h0 : 0 ≤ z) (h1 : z ≤ 1) :
   · exact sub_le_iff_le_add.mpr (by simp [a, b, two_mul])
   · exact sub_nonneg.mpr hab
 
-private def quietColumn {w : ℕ} (u : Fin w) (v : Fin w → ℝ) (q t : ℝ) (j : Fin w) :
+def quietColumn {w : ℕ} (u : Fin w) (v : Fin w → ℝ) (q t : ℝ) (j : Fin w) :
     Set MarksCell :=
   if j = u then (below (q * t) ×ˢ univ)ᶜ else (below (q * t) ×ˢ below (q * v j))ᶜ
 
@@ -221,11 +225,11 @@ private theorem measureReal_quietColumn {w : ℕ} (u : Fin w) (v : Fin w → ℝ
     (j : Fin w) (hqt : q * t ∈ Icc (0 : ℝ) 1) (hqv : j ≠ u → q * v j ∈ Icc (0 : ℝ) 1) :
     marksCellMeasure.real (quietColumn u v q t j) = 1 - tightColumnProbability u v q t j := by
   by_cases hju : j = u
-  · simp only [quietColumn, tightColumnProbability, hju, if_true, marksCellMeasure]
+  · simp only [quietColumn, tightColumnProbability, hju, ite_true, marksCellMeasure]
     rw [measureReal_compl ((measurableSet_below _).prod MeasurableSet.univ),
       measureReal_prod_prod, volumeReal_below hqt.1 hqt.2]
     simp
-  · simp only [quietColumn, tightColumnProbability, hju, if_false, marksCellMeasure]
+  · simp only [quietColumn, tightColumnProbability, hju, ite_false, marksCellMeasure]
     rw [measureReal_compl ((measurableSet_below _).prod (measurableSet_below _)),
       measureReal_prod_prod, volumeReal_below hqt.1 hqt.2,
       volumeReal_below (hqv hju).1 (hqv hju).2]
@@ -244,10 +248,10 @@ private theorem measureReal_tight {w : ℕ} (u : Fin w) (J : Finset (Fin w)) (v 
   apply Finset.prod_congr rfl
   intro j hj
   apply measureReal_quietColumn
-  · exact ⟨mul_nonneg hq.1 ht.1, mul_le_one₀ hq.2 ht.1 ht.2⟩
+  · exact ⟨mul_nonneg hq.1 ht.1, (mul_le_of_le_one_left ht.1 hq.2).trans ht.2⟩
   · intro hju
     have h := hv j ((Finset.mem_insert.mp hj).resolve_left hju)
-    exact ⟨mul_nonneg hq.1 h.1, mul_le_one₀ hq.2 h.1 h.2⟩
+    exact ⟨mul_nonneg hq.1 h.1, (mul_le_of_le_one_left h.1 hq.2).trans h.2⟩
 
 private theorem sum_tightColumnProbability {w : ℕ} (u : Fin w) (J : Finset (Fin w))
     (v : Fin w → ℝ) (q t : ℝ) (hu : u ∉ J) :
@@ -285,14 +289,14 @@ private theorem tightColumnProbability_mem_Icc {w : ℕ} {u : Fin w} {J : Finset
     {v : Fin w → ℝ} {q t : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) (ht : t ∈ Icc (0 : ℝ) 1)
     (hv : ∀ j ∈ J, v j ∈ Icc (0 : ℝ) 1) (j : Fin w) (hj : j ∈ insert u J) :
     tightColumnProbability u v q t j ∈ Icc (0 : ℝ) 1 := by
-  have hqt : q * t ∈ Icc (0 : ℝ) 1 := ⟨mul_nonneg hq.1 ht.1, mul_le_one₀ hq.2 ht.1 ht.2⟩
+  have hqt : q * t ∈ Icc (0 : ℝ) 1 := ⟨mul_nonneg hq.1 ht.1, (mul_le_of_le_one_left ht.1 hq.2).trans ht.2⟩
   by_cases hju : j = u
   · simpa [tightColumnProbability, hju] using hqt
   · have h := hv j ((Finset.mem_insert.mp hj).resolve_left hju)
-    have hqv : q * v j ∈ Icc (0 : ℝ) 1 := ⟨mul_nonneg hq.1 h.1, mul_le_one₀ hq.2 h.1 h.2⟩
+    have hqv : q * v j ∈ Icc (0 : ℝ) 1 := ⟨mul_nonneg hq.1 h.1, (mul_le_of_le_one_left h.1 hq.2).trans h.2⟩
     have he : q ^ 2 * t * v j = (q * t) * (q * v j) := by ring
-    rw [tightColumnProbability, if_neg hju, he]
-    exact ⟨mul_nonneg hqt.1 hqv.1, mul_le_one₀ hqt.2 hqv.1 hqv.2⟩
+    rw [tightColumnProbability, ite_eq_right hju, he]
+    exact ⟨mul_nonneg hqt.1 hqv.1, (mul_le_of_le_one_left hqv.1 hqt.2).trans hqv.2⟩
 
 private theorem tightColumnProbability_sum_le {w : ℕ} {u : Fin w} {J : Finset (Fin w)}
     {v : Fin w → ℝ} {q t : ℝ} (hu : u ∉ J) (hq : q ∈ Icc (0 : ℝ) 1)
@@ -347,7 +351,7 @@ theorem measureReal_tight_lower {w : ℕ} {u : Fin w} {J : Finset (Fin w)} {v : 
     have hy := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hq2 ht.1) hn
     linarith
   have hprod : ∏ j ∈ s, (1 - a j) ≤ Real.exp (-L) := calc
-    _ ≤ ∏ j ∈ s, Real.exp (-a j) := Finset.prod_le_prod
+    _ ≤ ∏ j ∈ s, Real.exp (-a j) := Finset.prod_le_prod₀
       (fun j hj ↦ sub_nonneg.mpr (ha j hj).2) (fun j _ ↦ Real.one_sub_le_exp_neg (a j))
     _ = _ := by rw [← Real.exp_sum, Finset.sum_neg_distrib]
   rw [measureReal_tight u J v q t hq' ht hv]
@@ -410,7 +414,7 @@ theorem measureReal_forcedRowsEvent_lower {n : ℕ} {u : Fin (n + 1)}
     omega
   have hx : (0 : ℝ) ≤ 1 - 1 / n := by
     rw [← htb]
-    exact sub_nonneg.mpr (mul_le_one₀ ht.2 hb.1 hb.2)
+    exact sub_nonneg.mpr ((mul_le_of_le_one_left hb.1 ht.2).trans hb.2)
   have hx' : (1 : ℝ) - 1 / n ≤ 1 := sub_le_self _ (by positivity)
   have hquiet : (1 / 4 : ℝ) ≤ (marksRowMeasure (n + 1)).real (noGood u J t b) := by
     rw [measureReal_noGood u J ht hb, htb]

@@ -3,7 +3,9 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.Basic
+module
+
+public import MarketFirstBridge.Basic
 
 /-!
 # Existence of stable perfect matchings
@@ -12,6 +14,8 @@ A monotone map on sets of offers has a fixed point. Choosing the best unrejected
 at that point gives a perfect matching. Utility ties are resolved by the partner's index.
 The construction proves existence for every profile and every nonnegative switching cost.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge
 
@@ -110,7 +114,7 @@ private theorem matching_of_fixed_offers {n : ℕ} (p : Profile n n)
 /-- Every balanced utility profile admits a stable perfect matching at nonnegative cost.
 No absence-of-ties hypothesis is needed. -/
 theorem exists_isStable {n : ℕ} (p : Profile n n) {ε : ℝ} (hε : 0 ≤ ε) :
-    ∃ M : PerfectMatching n, IsStable p ε M.toEmbedding := by
+    ∃ M : PerfectMatching n, SwitchingCostMatching.IsStable p ε M.toEmbedding := by
   obtain ⟨A, B, hB, hA⟩ := fixed_offers p
   obtain ⟨M, hM⟩ := matching_of_fixed_offers p A B hB hA
   refine ⟨M, ?_⟩

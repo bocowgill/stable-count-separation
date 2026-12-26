@@ -3,10 +3,14 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountReference
-import Mathlib.Algebra.Order.Floor.Semiring
+module
+
+public import MarketFirstBridge.StableCountReference
+public import Mathlib.Algebra.Order.Floor.Semiring
 
 /-! # Transfer of bad assigned-mark events through the stability density -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -136,7 +140,8 @@ theorem weightedVolume_shape_le {n : ℕ} (hn : 0 < n)
       refine (weightedVolume_le_rescaledReference hn hr hs hrs (hS j)
         (fun z hz ↦ hbox z hz.1.1) (fun _ hz ↦ hz.2)).trans ?_
       rw [← rescaledReference_prod_shape hr hs hrs hH]
-      exact mul_le_mul_right (a := _) (measure_mono (fun _ hz ↦ hz.1.2))
+      have hsub : S j ⊆ assignedShape ⁻¹' H := fun _ hz ↦ hz.1.2
+      exact mul_le_mul_right (a := _) (measure_mono hsub)
     _ = _ := by simp [nsmul_eq_mul, mul_assoc]
 
 end MarketFirstBridge.StableCountSeparation

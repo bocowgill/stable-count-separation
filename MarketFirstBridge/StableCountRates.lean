@@ -3,10 +3,14 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountDetector
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import MarketFirstBridge.StableCountDetector
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! # Passing from finite rectangle bounds to the logarithmic separation rate -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -59,7 +63,7 @@ theorem eventually_ordinary_detector_bound {θ : ℝ} (hθ : 0 < θ) :
   have hpoly : (((n ^ 3 + 1) ^ 2 : ℕ) : ℝ) ≤ Real.exp (8 * Real.log (n : ℝ)) := by
     have hp : 0 < (n : ℝ) := by linarith
     rw [show Real.exp (8 * Real.log (n : ℝ)) = (n : ℝ) ^ 8 by
-      rw [← Real.exp_log hp, ← Real.exp_nat_mul]; simp [Real.log_exp],
+      rw [← Real.exp_log hp, ← Real.exp_natCast_mul]; simp [Real.log_exp],
       Nat.cast_pow, Nat.cast_add, Nat.cast_pow, Nat.cast_one,
       show (8 : ℕ) = 4 * 2 by rfl, pow_mul]
     apply pow_le_pow_left₀ (by positivity) _ 2

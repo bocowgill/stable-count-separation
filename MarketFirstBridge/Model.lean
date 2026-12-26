@@ -3,8 +3,10 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import FormalConjecturesForMathlib.Combinatorics.SwitchingCostMatching
-import Mathlib
+module
+
+public import FormalConjecturesForMathlib.Combinatorics.SwitchingCostMatching
+public import Mathlib
 
 /-!
 # Stable-outcome counts and firm ranks in a balanced market
@@ -14,6 +16,8 @@ Pittel and Rudov, *Stable matchings under relaxed random preferences*,
 https://doi.org/10.1007/s00182-026-01016-x. The market-first limit proposed in this package is
 our own sharpening of their uniform-stable-partner question in §3.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge
 
@@ -27,7 +31,7 @@ open scoped Classical in
 /-- All perfect matchings stable in the realized market at the given switching cost. -/
 noncomputable def stableMatchings {n : ℕ} (p : Profile n n) (ε : ℝ) :
     Finset (PerfectMatching n) :=
-  Finset.univ.filter fun M ↦ IsStable p ε M.toEmbedding
+  Finset.univ.filter fun M ↦ SwitchingCostMatching.IsStable p ε M.toEmbedding
 
 open scoped Classical in
 /-- The sum of one-based firm partner ranks. The assigned worker is included in each rank.

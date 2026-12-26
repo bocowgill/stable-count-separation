@@ -3,9 +3,11 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import FormalConjecturesForMathlib.Combinatorics.SwitchingCostMatching
-import MarketFirstBridge.TargetFourRealization
-import MarketFirstBridge.TargetFourRowEvents
+module
+
+public import FormalConjecturesForMathlib.Combinatorics.SwitchingCostMatching
+public import MarketFirstBridge.TargetFourRealization
+public import MarketFirstBridge.TargetFourRowEvents
 
 /-!
 # The uniform marks of an exponential market
@@ -14,6 +16,8 @@ Taking the exponential of the negative utility turns independent rate-one expone
 utilities into independent uniform marks. The map is extended to negative utilities by
 capping the mark at one so it takes values in the unit interval on every profile.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.TargetFour
 
@@ -42,7 +46,7 @@ private theorem expMeasureReal_Ici {a : ℝ} (ha : 0 ≤ a) :
     measure_congr Ioi_ae_eq_Ici.symm
   rw [measureReal_def, he, ← measureReal_def, ← compl_Iic,
     probReal_compl_eq_one_sub measurableSet_Iic, ← cdf_eq_real,
-    cdf_expMeasure_eq zero_lt_one, if_pos ha, one_mul]
+    cdf_expMeasure_eq zero_lt_one, ite_eq_left ha, one_mul]
   ring
 
 /-- A rate-one exponential utility yields a uniform tail mark. -/

@@ -3,7 +3,9 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.Basic
+module
+
+public import MarketFirstBridge.Basic
 
 /-!
 # The market-first probability
@@ -13,15 +15,17 @@ integrates the within-market ratio under the ordinary independent exponential pr
 The definitions use the model of Pittel and Rudov, https://doi.org/10.1007/s00182-026-01016-x.
 -/
 
+@[expose] public section
+
 namespace MarketFirstBridge
 
 open Filter MeasureTheory SwitchingCostMatching
 
 /-- Stability of any fixed perfect matching is a measurable event. -/
 theorem measurableSet_isStable (n : ℕ) (ε : ℝ) (M : PerfectMatching n) :
-    MeasurableSet {p : Profile n n | IsStable p ε M.toEmbedding} := by
+    MeasurableSet {p : Profile n n | SwitchingCostMatching.IsStable p ε M.toEmbedding} := by
   apply Measurable.setOf
-  unfold IsStable IsBlockingPair
+  unfold SwitchingCostMatching.IsStable IsBlockingPair
   fun_prop (disch := exact measurable_pi_apply _)
 
 /-- The total firm rank in a fixed perfect matching is measurable. -/

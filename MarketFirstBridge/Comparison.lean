@@ -3,7 +3,9 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.Probability
+module
+
+public import MarketFirstBridge.Probability
 
 /-!
 # The covariance obstruction to the market-first bridge
@@ -12,6 +14,8 @@ The count-weighted probability is a ratio of expectations. Its difference from t
 market-first probability is exactly a normalized covariance. This finite identity does
 not assert either asymptotic rank law or the relabeling identity for a fixed matching.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge
 

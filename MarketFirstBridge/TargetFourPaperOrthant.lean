@@ -2,8 +2,10 @@
 Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.MeasureTheory.Constructions.Pi
+module
+
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.MeasureTheory.Constructions.Pi
 
 /-!
 # Scaling Lebesgue measure on the nonnegative orthant
@@ -11,6 +13,8 @@ import Mathlib.MeasureTheory.Constructions.Pi
 The diagonal change of variables used after fixing the sum of the firm marks
 preserves the orthant and contributes one inverse rate per worker.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.TargetFour.Paper
 

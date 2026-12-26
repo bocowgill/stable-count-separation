@@ -3,8 +3,10 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.TargetFourRealization
-import MarketFirstBridge.TargetFourRowEvents
+module
+
+public import MarketFirstBridge.TargetFourRealization
+public import MarketFirstBridge.TargetFourRowEvents
 
 /-!
 # Fixed-injection stability and the assigned marks
@@ -12,6 +14,8 @@ import MarketFirstBridge.TargetFourRowEvents
 Separating the graph of a fixed injection from the remaining coordinates gives the exact
 product formula for the stability probability with a restriction on the assigned marks.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.TargetFour
 
@@ -72,7 +76,7 @@ theorem measurePreserving_splitAssignedCells {n w : ℕ} (m : Matching n w) :
     rw [← Measure.map_prod_map _ _ hgraph.measurable measurable_id, hgraph.map_eq, Measure.map_id]
   exact hindex.comp (hsplit.comp (measurePreserving_flattenMarks n w))
 
-private def noBlockCell {n w : ℕ} (m : Matching n w) (q : ℝ) (d : Fin n → MarksCell)
+def noBlockCell {n w : ℕ} (m : Matching n w) (q : ℝ) (d : Fin n → MarksCell)
     (e : OffAssignment m) : Set MarksCell :=
   {z | ¬ ((z.1 : ℝ) < q * (d e.val.1).1 ∧
      ∀ k, m k = e.val.2 → (z.2 : ℝ) < q * (d k).2)}
@@ -97,10 +101,10 @@ theorem marksProfileMeasure_stable_assignedCells_eq_lintegral {n w : ℕ} (m : M
         {z : (Fin n → MarksCell) × (OffAssignment m → MarksCell) |
           ¬ (((z.2 e).1 : ℝ) < q * (z.1 e.val.1).1 ∧
             ∀ k, m k = e.val.2 → ((z.2 e).2 : ℝ) < q * (z.1 k).2)} := by
-      apply MeasurableSet.compl
       change MeasurableSet {z : (Fin n → MarksCell) × (OffAssignment m → MarksCell) |
         ((z.2 e).1 : ℝ) < q * (z.1 e.val.1).1 ∧
-          ∀ k, m k = e.val.2 → ((z.2 e).2 : ℝ) < q * (z.1 k).2}
+          ∀ k, m k = e.val.2 → ((z.2 e).2 : ℝ) < q * (z.1 k).2}ᶜ
+      apply MeasurableSet.compl
       rw [Set.ofPred_and]
       apply MeasurableSet.inter
       · exact measurableSet_lt (by fun_prop) (by fun_prop)
@@ -157,7 +161,7 @@ private theorem measureReal_noBlockCell_unmatched {n w : ℕ} (m : Matching n w)
     marksCellMeasure.real (noBlockCell m q d e) = 1 - q * (d e.val.1).1 := by
   let a : unitInterval :=
     ⟨q * (d e.val.1).1, mul_nonneg hq.1 (d e.val.1).1.property.1,
-      mul_le_one₀ hq.2 (d e.val.1).1.property.1 (d e.val.1).1.property.2⟩
+      (mul_le_of_le_one_left (d e.val.1).1.property.1 hq.2).trans (d e.val.1).1.property.2⟩
   have he : noBlockCell m q d e = (Iio a ×ˢ (univ : Set unitInterval))ᶜ := by
     ext z
     simp [noBlockCell, a, hu]
@@ -172,10 +176,10 @@ private theorem measureReal_noBlockCell_matched {n w : ℕ} (m : Matching n w) (
     marksCellMeasure.real (noBlockCell m q d e) = 1 - q ^ 2 * (d e.val.1).1 * (d k).2 := by
   let a : unitInterval :=
     ⟨q * (d e.val.1).1, mul_nonneg hq.1 (d e.val.1).1.property.1,
-      mul_le_one₀ hq.2 (d e.val.1).1.property.1 (d e.val.1).1.property.2⟩
+      (mul_le_of_le_one_left (d e.val.1).1.property.1 hq.2).trans (d e.val.1).1.property.2⟩
   let b : unitInterval :=
     ⟨q * (d k).2, mul_nonneg hq.1 (d k).2.property.1,
-      mul_le_one₀ hq.2 (d k).2.property.1 (d k).2.property.2⟩
+      (mul_le_of_le_one_left (d k).2.property.1 hq.2).trans (d k).2.property.2⟩
   have he : noBlockCell m q d e = (Iio a ×ˢ Iio b)ᶜ := by
     ext z
     have hy : (∀ l, m l = e.val.2 → (z.2 : ℝ) < q * (d l).2) ↔
@@ -225,9 +229,9 @@ private theorem offAssignment_product {n : ℕ} (m : Matching n (n + 1)) (u : Fi
       ∏ e : Fin n × Fin (n + 1), f e := by
     have h := Fintype.prod_subtype_mul_prod_subtype (fun e : Fin n × Fin (n + 1) ↦ e.2 ≠ m e.1) f
     have hleft (e : OffAssignment m) :
-        f e.val = marksCellMeasure.real (noBlockCell m q d e) := dif_pos e.property
+        f e.val = marksCellMeasure.real (noBlockCell m q d e) := dite_eq_left e.property
     have hright (e : {e : Fin n × Fin (n + 1) // ¬ e.2 ≠ m e.1}) :
-        f e.val = 1 := dif_neg e.property
+        f e.val = 1 := dite_eq_right e.property
     simpa only [hleft, hright, Finset.prod_const_one, mul_one] using h
   have hrow (i : Fin n) : (∏ j : Fin (n + 1), f (i, j)) =
       (1 - q * (d i).1.val) * ∏ j ∈ Finset.univ.erase i, (1 - q ^ 2 * (d i).1.val * (d j).2.val) := by
@@ -235,7 +239,7 @@ private theorem offAssignment_product {n : ℕ} (m : Matching n (n + 1)) (u : Fi
     rw [← e.prod_comp (fun j ↦ f (i, j)), Fintype.prod_option]
     change f (i, u) * (∏ j, f (i, m j)) = _
     have hv : f (i, u) = 1 - q * (d i).1.val := by
-      simp only [f, dif_pos (hu i).symm]
+      simp only [f, dite_eq_left (hu i).symm]
       exact measureReal_noBlockCell_unmatched m q d ⟨(i, u), (hu i).symm⟩ hq hu
     rw [hv, ← Finset.filter_ne, Finset.prod_filter]
     congr 1
@@ -243,7 +247,7 @@ private theorem offAssignment_product {n : ℕ} (m : Matching n (n + 1)) (u : Fi
     intro j _
     by_cases hij : j ≠ i
     · have hm : m j ≠ m i := fun he ↦ hij (m.injective he)
-      simp only [f, dif_pos hm, if_pos (Ne.symm hij)]
+      simp only [f, dite_eq_left hm, ite_eq_left (Ne.symm hij)]
       exact measureReal_noBlockCell_matched m q d ⟨(i, m j), hm⟩ hq j rfl
     · have he : j = i := not_ne_iff.mp hij
       subst j

@@ -3,10 +3,14 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountAssignedDensity
-import MarketFirstBridge.StableCountNormalizer
+module
+
+public import MarketFirstBridge.StableCountAssignedDensity
+public import MarketFirstBridge.StableCountNormalizer
 
 /-! # A polynomial comparison for the assigned marks under diagonal stability -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 

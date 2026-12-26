@@ -3,10 +3,14 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountPlantedLaw
-import MarketFirstBridge.StableCountTransport
+module
+
+public import MarketFirstBridge.StableCountPlantedLaw
+public import MarketFirstBridge.StableCountTransport
 
 /-! # The exact density of the discounted diagonal marks -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -66,7 +70,7 @@ theorem map_discountedAssigned (n : ℕ) {a : ℝ} (ha : 0 < a) :
   let ν : Measure (AssignedVector n) := Measure.pi fun _ ↦ volume.restrict (Icc 0 1)
   let coeMarks (x : Fin n → unitInterval) (i : Fin n) : ℝ := (x i).val
   have hcoe : MeasurePreserving coeMarks μ ν :=
-    measurePreserving_pi _ _ fun _ ↦ unitInterval.measurePreserving_coe
+    measurePreserving_pi _ _ fun _ ↦ unitInterval.measurePreserving_subtypeVal
   have hsplit : MeasurePreserving
       (MeasurableEquiv.arrowProdEquivProdArrow unitInterval unitInterval (Fin n))
       (Measure.pi fun _ : Fin n ↦ marksCellMeasure) (μ.prod μ) :=

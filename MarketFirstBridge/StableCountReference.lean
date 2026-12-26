@@ -3,9 +3,11 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountTilt
-import MarketFirstBridge.TargetFourPaperExpDensity
-import MarketFirstBridge.TargetFourPaperOrthant
+module
+
+public import MarketFirstBridge.StableCountTilt
+public import MarketFirstBridge.TargetFourPaperExpDensity
+public import MarketFirstBridge.TargetFourPaperOrthant
 
 /-!
 # Exponential reference measures for the assigned marks
@@ -13,6 +15,8 @@ import MarketFirstBridge.TargetFourPaperOrthant
 The likelihood of stability can be compared to a product of two exponential vector
 densities, with the product of their rates fixed at the market size.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -44,8 +48,7 @@ noncomputable def rescaledReference (n : ℕ) (r : ℝ) : Measure (AssignedVecto
 
 instance (n : ℕ) (r : ℝ) : IsProbabilityMeasure (rescaledReference n r) := by
   unfold rescaledReference
-  exact Measure.isProbabilityMeasure_map (Measurable.aemeasurable
-    (measurable_pi_lambda _ fun i ↦ (measurable_pi_apply i).const_mul _))
+  infer_instance
 
 theorem rescaledReference_apply (n : ℕ) {r : ℝ} (hr : 0 < r)
     {S : Set (AssignedVector n)} (hS : MeasurableSet S) :
@@ -82,9 +85,9 @@ theorem rescaledReference_prod_apply {n : ℕ} {r s : ℝ} (hr : 0 < r) (hs : 0 
   have hv (q : ℝ) (hq : 0 < q) : rescaledReference n q = ENNReal.ofReal q ^ n •
       (assignedVolume n).withDensity (f q) := by
     ext A hA
-    rw [rescaledReference_apply n hq hA, Measure.smul_apply, withDensity_apply _ hA, smul_eq_mul]
+    rw [rescaledReference_apply n hq hA, smul_apply, withDensity_apply _ hA, smul_eq_mul]
   rw [hv r hr, hv s hs, Measure.prod_smul_left, Measure.prod_smul_right,
-    Measure.smul_apply, Measure.smul_apply, smul_eq_mul, smul_eq_mul, ← mul_assoc,
+    smul_apply, smul_apply, smul_eq_mul, smul_eq_mul, ← mul_assoc,
     ← mul_pow, ← ENNReal.ofReal_mul hr.le, hrs, ← ENNReal.ofReal_pow (Nat.cast_nonneg _),
     prod_withDensity (hf r) (hf s), withDensity_apply _ hS]
   simp_rw [f, ← ENNReal.ofReal_mul (Real.exp_nonneg _), ← Real.exp_add, ← neg_add]

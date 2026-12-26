@@ -3,10 +3,14 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountDetector
-import MarketFirstBridge.StableCountTilt
+module
+
+public import MarketFirstBridge.StableCountDetector
+public import MarketFirstBridge.StableCountTilt
 
 /-! # Deterministic bounds for the conditional rectangle mean -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 

@@ -3,12 +3,16 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountExponentialTail
-import MarketFirstBridge.StableCountChernoff
-import Mathlib.MeasureTheory.Integral.Layercake
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import MarketFirstBridge.StableCountExponentialTail
+public import MarketFirstBridge.StableCountChernoff
+public import Mathlib.MeasureTheory.Integral.Layercake
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-! # Bounded empirical means for the exponential reference arrays -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 

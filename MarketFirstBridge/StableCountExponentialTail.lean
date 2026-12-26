@@ -3,10 +3,14 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountReferenceMoments
-import Mathlib.Probability.Moments.Basic
+module
+
+public import MarketFirstBridge.StableCountReferenceMoments
+public import Mathlib.Probability.Moments.Basic
 
 /-! # Chernoff bounds for the assigned-mark reference sums -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -73,7 +77,7 @@ private theorem mgf_reference_sum_le (n : ℕ) {t : ℝ} (ht : t ≤ 1 / 2) :
   simp_rw [hm]
   calc
     _ ≤ ∏ _ : Fin n, Real.exp (t + 2 * t ^ 2) :=
-      Finset.prod_le_prod (fun _ _ ↦ inv_nonneg.mpr (by linarith))
+      Finset.prod_le_prod₀ (fun _ _ ↦ inv_nonneg.mpr (by linarith))
         (fun _ _ ↦ inv_one_sub_le_exp ht)
     _ = _ := by rw [← Real.exp_sum]; simp [nsmul_eq_mul, mul_add]
 

@@ -3,10 +3,14 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountPlantedLaw
-import MarketFirstBridge.StableCountDeficit
+module
+
+public import MarketFirstBridge.StableCountPlantedLaw
+public import MarketFirstBridge.StableCountDeficit
 
 /-! # Rectangle counts conditional on the assigned marks and stability -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -18,8 +22,8 @@ private theorem sum_offDiagonal {n : ℕ} (f : Fin n → Fin n → ℝ) :
   classical
   let g (e : Fin n × Fin n) : ℝ := if e.2 ≠ e.1 then f e.1 e.2 else 0
   have hg := Fintype.sum_subtype_add_sum_subtype (fun e : Fin n × Fin n ↦ e.2 ≠ e.1) g
-  have htrue (e : OffDiagonal n) : g e.val = f e.val.1 e.val.2 := if_pos e.property
-  have hfalse (e : {e : Fin n × Fin n // ¬ e.2 ≠ e.1}) : g e.val = 0 := if_neg e.property
+  have htrue (e : OffDiagonal n) : g e.val = f e.val.1 e.val.2 := ite_eq_left e.property
+  have hfalse (e : {e : Fin n × Fin n // ¬ e.2 ≠ e.1}) : g e.val = 0 := ite_eq_right e.property
   simp only [hfalse, Finset.sum_const_zero, add_zero] at hg
   change (∑ e : OffDiagonal n, g e.val) = _ at hg
   simp only [htrue] at hg
@@ -49,7 +53,7 @@ theorem rectangleCount_assemble {n : ℕ} (s t : ℝ) (u : Fin n → MarksCell)
     simp [e, F, assembleProfile]
   have hoff (j : OffDiagonal n) : F j.val = (markTest s t).indicator (1 : MarksCell → ℝ) (v j) := by
     have hj : j.val.2 ≠ j.val.1 := j.property
-    simp only [F, assembleProfile, dif_neg hj]
+    simp only [F, assembleProfile, dite_eq_right hj]
   change (∑ j : OffDiagonal n, F j.val) + ∑ z : D, F z.val = _ at h
   simpa only [rectangleCount, F, hdet, hoff, add_comm] using h.symm
 
@@ -98,10 +102,10 @@ theorem measureReal_cond_markTest {n : ℕ} {a s t : ℝ} (ha : a ∈ Icc 0 1)
       cellProbability s t (a * (u e.val.1).1.val) (a * (u e.val.2).2.val) := by
   let x : unitInterval :=
     ⟨a * (u e.val.1).1, mul_nonneg ha.1 (u e.val.1).1.property.1,
-      mul_le_one₀ ha.2 (u e.val.1).1.property.1 (u e.val.1).1.property.2⟩
+      (mul_le_of_le_one_left (u e.val.1).1.property.1 ha.2).trans (u e.val.1).1.property.2⟩
   let y : unitInterval :=
     ⟨a * (u e.val.2).2, mul_nonneg ha.1 (u e.val.2).2.property.1,
-      mul_le_one₀ ha.2 (u e.val.2).2.property.1 (u e.val.2).2.property.2⟩
+      (mul_le_of_le_one_left (u e.val.2).2.property.1 ha.2).trans (u e.val.2).2.property.2⟩
   let B := Iio x ×ˢ Iio y
   let T := markTest s t
   have hB : MeasurableSet B := measurableSet_Iio.prod measurableSet_Iio

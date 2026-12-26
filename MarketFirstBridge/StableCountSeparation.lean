@@ -3,7 +3,9 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.Relabeling
+module
+
+public import MarketFirstBridge.Relabeling
 
 /-!
 # Ordinary and count-weighted balanced markets
@@ -11,6 +13,8 @@ import MarketFirstBridge.Relabeling
 This file states the quantitative separation problem in the shared market model and proves
 the finite change-of-measure bounds used to turn a detector into a stable-count tail bound.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -76,8 +80,8 @@ theorem countWeightedMarket_eq_diagonal_conditioned {n : ℕ} {ε : ℝ} (hε : 
       (measurePreserving_workerProfileEquiv M).measure_preimage (hE.inter hDmeas).nullMeasurableSet
     have hpre : workerProfileEquiv M ⁻¹' D = fixedStableEvent M ε := by
       ext p
-      change IsStable (workerProfileEquiv M p) ε (Equiv.refl (Fin n)).toEmbedding ↔
-        IsStable p ε M.toEmbedding
+      change SwitchingCostMatching.IsStable (workerProfileEquiv M p) ε (Equiv.refl (Fin n)).toEmbedding ↔
+        SwitchingCostMatching.IsStable p ε M.toEmbedding
       rw [workerProfileEquiv_apply, isStable_relabelWorkers]
     rw [← hmap, preimage_inter, hinv, hpre]
   rw [countWeightedMarket, withDensity_apply _ hE]

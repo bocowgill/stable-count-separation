@@ -2,11 +2,15 @@
 Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.Probability.Distributions.Exponential
+module
+
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Integral.Pi
+public import Mathlib.Probability.Distributions.Exponential
 
 /-! # The joint density of independent rate-one exponential variables -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.TargetFour.Paper
 

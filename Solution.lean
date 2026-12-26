@@ -1,4 +1,8 @@
-import MarketFirstBridge.QuantitativeStableCountSeparation
+module
+
+public import MarketFirstBridge.QuantitativeStableCountSeparation
+
+@[expose] public section
 
 namespace StableCountRegistry
 

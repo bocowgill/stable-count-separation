@@ -3,11 +3,15 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountAssignedDensity
-import MarketFirstBridge.StableCountConditionalTail
-import MarketFirstBridge.StableCountGoodShape
+module
+
+public import MarketFirstBridge.StableCountAssignedDensity
+public import MarketFirstBridge.StableCountConditionalTail
+public import MarketFirstBridge.StableCountGoodShape
 
 /-! # A planted profile with good assigned marks has a deficit in its test rectangle -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -97,9 +101,9 @@ theorem plantedMean_le_of_goodShape {n : ℕ} (hn : 0 < n) {a h L margin : ℝ}
   let S := A * B
   have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
   have hx (i : Fin n) : x i ∈ Icc 0 1 := ⟨mul_nonneg ha.1.le (u i).1.property.1,
-    mul_le_one₀ ha.2 (u i).1.property.1 (u i).1.property.2⟩
+    (mul_le_of_le_one_left (u i).1.property.1 ha.2).trans (u i).1.property.2⟩
   have hy (i : Fin n) : y i ∈ Icc 0 1 := ⟨mul_nonneg ha.1.le (u i).2.property.1,
-    mul_le_one₀ ha.2 (u i).2.property.1 (u i).2.property.2⟩
+    (mul_le_of_le_one_left (u i).2.property.1 ha.2).trans (u i).2.property.2⟩
   have hA : 0 ≤ A := Finset.sum_nonneg fun i _ ↦ (hx i).1
   have hB : 0 ≤ B := Finset.sum_nonneg fun i _ ↦ (hy i).1
   have hnA : A ≤ n := by simpa [A] using Finset.sum_le_sum (s := Finset.univ) (fun i _ ↦ (hx i).2)
@@ -178,7 +182,7 @@ theorem plantedMean_le_of_goodShape {n : ℕ} (hn : 0 < n) {a h L margin : ℝ}
       simpa only [mul_comm] using (le_div_iff₀ hn').mp he
     have ha' := mul_le_mul_of_nonneg_right hnS (mul_nonneg (hm₁ X).1 (hm₁ Y).1)
     have hprod : clipAverage X * clipAverage Y ≤ 1 :=
-      mul_le_one₀ (hm₁ X).2 (hm₁ Y).1 (hm₁ Y).2
+      (mul_le_of_le_one_left (hm₁ Y).1 (hm₁ X).2).trans (hm₁ Y).2
     have he₃ := mul_le_mul_of_nonneg_left hprod (show 0 ≤ (n : ℝ) * (3 * h) by positivity)
     have he₄ := mul_le_mul_of_nonneg_left hc hn'.le
     linarith

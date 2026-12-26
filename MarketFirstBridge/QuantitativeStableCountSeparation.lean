@@ -3,9 +3,13 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountPlantedDetector
+module
+
+public import MarketFirstBridge.StableCountPlantedDetector
 
 /-! # Quantitative separation of ordinary and count-weighted stable markets -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -16,7 +20,7 @@ private theorem ae_stableMarkEvent (n : ℕ) (ε : ℝ) :
     (profileUniformMarks ⁻¹' stableMarkEvent n (Real.exp (-ε))) =ᵐ[profileMeasureWithWorkers n n]
       fixedStableEvent (Equiv.refl (Fin n)) ε := by
   filter_upwards [ae_marksStable_profileUniformMarks_iff n n ε] with p hp
-  exact propext (hp (diagonal n))
+  exact hp (diagonal n)
 
 private theorem stableMarkEvent_measurable (n : ℕ) (a : ℝ) :
     MeasurableSet (stableMarkEvent n a) := by
@@ -35,7 +39,7 @@ private theorem stableMarkEvent_measurable (n : ℕ) (a : ℝ) :
       measurableSet_lt (by fun_prop) (by fun_prop)
     convert (hx.inter hy).compl using 1
     ext p
-    simp [hij]
+    simp [hij, imp_iff_not_or]
 
 private theorem countWeighted_detector_compl_le_of_marks {n : ℕ} {ε d : ℝ}
     (hε : 0 ≤ ε) (b : ℝ≥0∞)
@@ -61,10 +65,9 @@ private theorem countWeighted_detector_compl_le_of_marks {n : ℕ} {ε d : ℝ}
       (stableMarkEvent_measurable n _)).nullMeasurableSet, preimage_inter]
     apply measure_congr
     filter_upwards [ae_stableMarkEvent n ε] with p hp
-    apply propext
     change (p ∈ (detector n d)ᶜ ∧ p ∈ profileUniformMarks ⁻¹' S) ↔
       (p ∈ (detector n d)ᶜ ∧ p ∈ D)
-    exact and_congr_right fun _ ↦ Iff.of_eq hp
+    exact and_congr_right fun _ ↦ hp
   rw [countWeightedMarket_eq_diagonal_conditioned hε (measurableSet_detector n d).compl
     (fun M ↦ by rw [preimage_compl, preimage_workerProfileEquiv_detector M d])]
   apply (ENNReal.div_le_iff hD (measure_ne_top P D)).mpr
@@ -88,7 +91,7 @@ private theorem eventually_poly_absorbed {c C : ℝ} (hc : 0 < c) (k : ℕ) :
       gcongr
     _ = Real.exp ((((k : ℕ) + 1 : ℕ) : ℝ) * Real.log (n : ℝ) -
         c * Real.log (n : ℝ) ^ 2) := by
-      rw [Real.exp_sub, Real.exp_nat_mul, Real.exp_log hn',
+      rw [Real.exp_sub, Real.exp_natCast_mul, Real.exp_log hn',
         show -c * Real.log (n : ℝ) ^ 2 = -(c * Real.log (n : ℝ) ^ 2) by ring,
         Real.exp_neg, div_eq_mul_inv]
     _ ≤ _ := by

@@ -1,1 +1,3 @@
-import FormalConjecturesForMathlib.Combinatorics.SwitchingCostMatching
+module
+
+public import FormalConjecturesForMathlib.Combinatorics.SwitchingCostMatching

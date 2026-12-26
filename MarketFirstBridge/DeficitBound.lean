@@ -3,9 +3,11 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Field
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # An exponential envelope for the assigned-score kernel
@@ -14,6 +16,8 @@ For nonnegative assigned scores below one, the off-diagonal product is bounded b
 `exp (9 / 8 - (∑ i, q i) * ∑ i, r i)`. The quadratic term in the logarithmic bound
 controls the diagonal contribution through Cauchy–Schwarz.
 -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.DeficitBound
 

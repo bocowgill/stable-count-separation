@@ -3,10 +3,14 @@ Copyright 2026 The Market First Bridge Contributors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 
-import MarketFirstBridge.StableCountGoodShape
-import MarketFirstBridge.StableCountNormalizer
+module
+
+public import MarketFirstBridge.StableCountGoodShape
+public import MarketFirstBridge.StableCountNormalizer
 
 /-! # Probability bounds for assigned shapes under the independent exponential reference -/
+
+@[expose] public section
 
 namespace MarketFirstBridge.StableCountSeparation
 
@@ -16,7 +20,7 @@ open scoped ENNReal
 private theorem expMeasure_real_Iic {a : ℝ} (ha : 0 ≤ a) :
     (expMeasure 1).real (Iic a) = 1 - Real.exp (-a) := by
   let : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure zero_lt_one
-  rw [← cdf_eq_real, cdf_expMeasure_eq zero_lt_one, if_pos ha, one_mul]
+  rw [← cdf_eq_real, cdf_expMeasure_eq zero_lt_one, ite_eq_left ha, one_mul]
 
 /-- The joint empirical cutoff fraction concentrates under a pair of independent arrays. -/
 theorem referencePair_average_deviation {n : ℕ} (hn : 0 < n) {a h : ℝ}
@@ -119,7 +123,7 @@ theorem reference_badShape_bound {n : ℕ} (hn : 0 < n) {a h L : ℝ}
   have hsub : ∀ᵐ z ∂Q, z ∈ referenceShape ⁻¹' (goodShape n a h L)ᶜ →
       z ∈ (B ×ˢ univ) ∪ ((univ ×ˢ B) ∪ P) := by
     filter_upwards [hnonneg] with z hz hbad
-    by_contra! hc
+    by_contra hc
     have hx : z.1 ∉ B := fun h ↦ hc (Or.inl ⟨h, mem_univ _⟩)
     have hy : z.2 ∉ B := fun h ↦ hc (Or.inr (Or.inl ⟨mem_univ _, h⟩))
     have hp : z ∉ P := fun h ↦ hc (Or.inr (Or.inr h))
